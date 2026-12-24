@@ -73,6 +73,15 @@ test('allow list and secrets-only', () => {
   assert.deepEqual(types('a@b.co password=hunter2', { only: 'secrets' }), ['PASSWORD']);
 });
 
+test('Arabic labels preserve punctuation and the original digits on restore', () => {
+  const input = 'رقم الهاتف: ٠٥٥١٢٣٤٥٦٧، اسم المستخدم: demo_7، مفتاح الوصول: a9Z2b3C4d5';
+  const result = cloak(input);
+  assert.equal(result.text, 'رقم الهاتف: [PHONE_1]، اسم المستخدم: [USERNAME_1]، مفتاح الوصول: [SECRET_1]');
+  assert.equal(restore(result.text, result.vault).text, input);
+  assert.deepEqual(types(input, { only: 'secrets' }), ['SECRET']);
+  assert.deepEqual(types('رقم الهاتف: ٠٥٥١٢٣٤٥٦٧', { allow: ['٠٥٥١٢٣٤٥٦٧'] }), []);
+});
+
 test('summary never contains the values', () => {
   assert.equal(summarize(detect('a@b.co c@d.co password=hunter2')), '2 emails, 1 password');
 });
